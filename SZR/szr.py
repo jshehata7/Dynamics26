@@ -222,11 +222,13 @@ for i in range(len(sols)):
         ax_m.plot(t_evals[i], sols[i][j], color=colors[d][j], label=labels[d][j])
     ax_m.set_xlabel('Time')
     ax_m.set_ylabel('Population')
-    ax_m.set_title(f"{model_param_text[i]}\n{model_ic_text[i]}", fontsize=10)
-    ax_m.legend()
-    fig_m.subplots_adjust(top=0.82, bottom=0.10, left=0.10, right=0.97)
-    fig_m.suptitle(f'Zombie Apocalypse: {titles[i]}',
-                   fontsize=13, y=0.95, va='center', bbox=box)
+    ax_m.legend(loc='center left')
+    ax_m.text(0.97, 0.55,                                   # (x, y) in axes coords: 0.97 = right side, 0.55 = just above middle
+              f"{titles[i]}\n{model_param_text[i]}\n{model_ic_text[i]}",
+              transform=ax_m.transAxes, ha='right', va='center', multialignment='center',
+              fontsize=9.5, linespacing=1.6, bbox=box)
+    fig_m.tight_layout()
+    fig_m.set_label(f'{titles[i]}')
 
 # ===========================================================================
 
@@ -240,7 +242,7 @@ out_dir = Path(__file__).resolve().parent if '__file__' in globals() else Path.c
 for num in plt.get_fignums():                       # every figure created above
     f = plt.figure(num)
     sup = f.get_suptitle() if hasattr(f, 'get_suptitle') else (f._suptitle.get_text() if f._suptitle else '')
-    title = sup or f'figure_{num}'                  # fallback if a figure has no title
+    title = sup or f.get_label() or f'figure_{num}'     
     safe = re.sub(r'[\\/:*?"<>|]', '', title)       # strip characters illegal in filenames
     safe = re.sub(r'\s+', ' ', safe).strip()        # collapse newlines/extra spaces
     f.savefig(out_dir / f'{safe}.pdf', bbox_inches='tight')
